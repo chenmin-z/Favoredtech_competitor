@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菲沃泰汽车业务 · 竞品Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F5F6F8;
+    color: #2C2C2A;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1600px; margin: 0 auto; padding: 16px 20px 40px; }
+
+  /* Header */
+  .header {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #185FA5 0%, #378ADD 100%);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 16px;
+  }
+  .header h1 { font-size: 17px; font-weight: 500; color: #2C2C2A; }
+  .header-sub { font-size: 12px; color: #888780; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .filter-group { display: flex; align-items: center; gap: 8px; }
+  .filter-label { font-size: 12px; color: #5F5E5A; }
+  select, .update-time {
+    padding: 6px 10px;
+    border: 1px solid #D3D1C7;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 12px;
+    color: #444441;
+    cursor: pointer;
+    outline: none;
+  }
+  select:hover { border-color: #185FA5; }
+  .update-time { color: #888780; cursor: default; }
+
+  /* Section title */
+  .section-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin: 20px 0 12px;
+    padding-left: 8px;
+    border-left: 3px solid #185FA5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title .desc { font-size: 12px; color: #888780; font-weight: 400; }
+
+  /* KPI cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+  .kpi-card.blue::before { background: #185FA5; }
+  .kpi-card.green::before { background: #0F6E56; }
+  .kpi-card.amber::before { background: #BA7517; }
+  .kpi-card.coral::before { background: #D85A30; }
+  .kpi-label { font-size: 12px; color: #888780; margin-bottom: 6px; }
+  .kpi-value { font-size: 26px; font-weight: 500; color: #2C2C2A; }
+  .kpi-value .unit { font-size: 13px; color: #888780; font-weight: 400; margin-left: 4px; }
+  .kpi-trend { font-size: 11px; margin-top: 6px; }
+  .kpi-trend.up { color: #0F6E56; }
+  .kpi-trend.down { color: #A32D2D; }
+  .kpi-trend.neutral { color: #888780; }
+  .kpi-desc { font-size: 11px; color: #888780; margin-top: 4px; }
+
+  /* Charts grid */
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .chart-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-title .tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: #EEEDFE;
+    color: #534AB7;
+    border-radius: 3px;
+    font-weight: 400;
+  }
+  .chart-body { width: 100%; height: 280px; }
+
+  /* Table */
+  .table-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 8px;
+    background: #F1EFE8;
+    color: #444441;
+    font-weight: 500;
+    border-bottom: 1px solid #D3D1C7;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #F1EFE8;
+    color: #444441;
+    vertical-align: top;
+  }
+  tr:hover td { background: #FAFBFC; }
+  .competitor-name { font-weight: 500; color: #2C2C2A; }
+  .tag-blue, .tag-green, .tag-amber, .tag-coral, .tag-gray {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+  .tag-blue { background: #E6F1FB; color: #185FA5; }
+  .tag-green { background: #E1F5EE; color: #0F6E56; }
+  .tag-amber { background: #FAEEDA; color: #854F0B; }
+  .tag-coral { background: #FAECE7; color: #993C1D; }
+  .tag-gray { background: #F1EFE8; color: #5F5E5A; }
+
+  /* Opportunity list */
+  .opp-list { display: flex; flex-direction: column; gap: 8px; }
+  .opp-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border-left: 3px solid #185FA5;
+    border-radius: 4px;
+    gap: 12px;
+  }
+  .opp-priority {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .opp-priority.high { background: #FCEBEB; color: #A32D2D; }
+  .opp-priority.mid { background: #FAEEDA; color: #854F0B; }
+  .opp-content { flex: 1; }
+  .opp-customer { font-weight: 500; color: #2C2C2A; font-size: 13px; }
+  .opp-detail { font-size: 11px; color: #888780; margin-top: 2px; }
+  .opp-value {
+    font-size: 12px;
+    color: #0F6E56;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 20px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 6px;
+    width: 1px; height: calc(100% - 12px);
+    background: #D3D1C7;
+  }
+  .timeline-item {
+    position: relative;
+    padding: 6px 0 14px 18px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -16px; top: 10px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #185FA5;
+    border: 2px solid #fff;
+  }
+  .timeline-item.warn::before { background: #D85A30; }
+  .timeline-date { font-size: 11px; color: #888780; margin-bottom: 2px; }
+  .timeline-content { font-size: 12px; color: #2C2C2A; }
+  .timeline-tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-left: 6px; }
+
+  /* Two column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* Three column layout for opportunities */
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  /* Customer target list */
+  .cust-list { display: flex; flex-direction: column; gap: 8px; }
+  .cust-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border-left: 3px solid #185FA5;
+    border-radius: 4px;
+    gap: 12px;
+  }
+  .cust-priority {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .cust-priority.high { background: #FCEBEB; color: #A32D2D; }
+  .cust-priority.mid { background: #FAEEDA; color: #854F0B; }
+  .cust-priority.low { background: #E1F5EE; color: #0F6E56; }
+  .cust-content { flex: 1; min-width: 0; }
+  .cust-name { font-weight: 500; color: #2C2C2A; font-size: 12.5px; }
+  .cust-detail { font-size: 11px; color: #888780; margin-top: 2px; }
+  .cust-value {
+    font-size: 11.5px;
+    color: #0F6E56;
+    font-weight: 500;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Market opportunity cards */
+  .market-list { display: flex; flex-direction: column; gap: 8px; }
+  .market-item {
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border-radius: 6px;
+    border-left: 3px solid #0F6E56;
+  }
+  .market-name { font-weight: 500; color: #2C2C2A; font-size: 12.5px; margin-bottom: 4px; }
+  .market-detail { font-size: 11px; color: #888780; line-height: 1.5; }
+  .market-meta { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .market-meta-item {
+    font-size: 10px;
+    color: #5F5E5A;
+    background: #fff;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #F1EFE8;
+  }
+
+  /* Sales lead cards */
+  .lead-list { display: flex; flex-direction: column; gap: 8px; }
+  .lead-item {
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border-radius: 6px;
+    border-left: 3px solid #534AB7;
+  }
+  .lead-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .lead-source { font-weight: 500; color: #2C2C2A; font-size: 12.5px; }
+  .lead-stage {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 400;
+  }
+  .lead-stage.discovery { background: #EEEDFE; color: #534AB7; }
+  .lead-stage.qualified { background: #E6F1FB; color: #185FA5; }
+  .lead-stage.proposal { background: #FAEEDA; color: #854F0B; }
+  .lead-stage.closing { background: #E1F5EE; color: #0F6E56; }
+  .lead-detail { font-size: 11px; color: #888780; line-height: 1.5; }
+  .lead-meta { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .lead-meta-item {
+    font-size: 10px;
+    color: #5F5E5A;
+    background: #fff;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #F1EFE8;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 24px;
+    padding: 14px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: #888780;
+    background: #fff;
+    border-radius: 10px;
+  }
+
+  /* Favored Tech highlight in tables */
+  tr.favored { background: #F5FAFE; }
+  tr.favored:hover td { background: #EAF3FE; }
+  tr.favored td:first-child { border-left: 3px solid #185FA5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">FT</div>
+      <div>
+        <h1>菲沃泰汽车业务 · 竞品Dashboard</h1>
+        <div class="header-sub">Competitive Intelligence Dashboard · 汽车电子防护全品类</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="filter-group">
+        <span class="filter-label">竞品筛选：</span>
+        <select id="competitorFilter">
+          <option value="all">全部竞品</option>
+          <option value="p2i">P2i</option>
+          <option value="hzo">HZO</option>
+          <option value="henkel">汉高 Henkel</option>
+          <option value="dow">道康宁 Dow Corning</option>
+          <option value="elantas">艾伦塔斯 ELANTAS</option>
+          <option value="liquipel">Liquipel</option>
+          <option value="electrolube">Electrolube</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">时间范围：</span>
+        <select id="timeFilter">
+          <option value="q">近一季度</option>
+          <option value="h" selected>近半年</option>
+          <option value="y">近一年</option>
+        </select>
+      </div>
+      <div class="update-time">数据更新：2025-07-15</div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="section-title">
+    核心指标 <span class="desc">跟踪竞品全景概览</span>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-card blue">
+      <div class="kpi-label">跟踪竞品数量</div>
+      <div class="kpi-value">7<span class="unit">家</span></div>
+      <div class="kpi-trend up">↑ 较上期新增1家</div>
+      <div class="kpi-desc">覆盖纳米涂层 / 灌封胶 / 绝缘漆</div>
+    </div>
+    <div class="kpi-card coral">
+      <div class="kpi-label">最大竞品市场份额</div>
+      <div class="kpi-value">28<span class="unit">%</span></div>
+      <div class="kpi-trend neutral">— 汉高 Henkel 保持领先</div>
+      <div class="kpi-desc">菲沃泰当前份额：12%</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="section-title">
+    市场表现 <span class="desc">市场份额与销售趋势分析</span>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">中国汽车电子防护市场份额分布 <span class="tag">2025 H1</span></div>
+      <div id="chart-market" class="chart-body"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">主要竞品销售额趋势对比 <span class="tag">单位：万元</span></div>
+      <div id="chart-trend" class="chart-body"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="section-title">
+    对标分析 <span class="desc">价格指数对标</span>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">价格指数对比 <span class="tag">菲沃泰=100</span></div>
+    <div id="chart-price" class="chart-body" style="height: 320px;"></div>
+  </div>
+
+  <!-- Competitor Comparison Table -->
+  <div class="section-title">
+    竞品基础信息对比 <span class="desc">10大维度全景对照</span>
+  </div>
+  <div class="table-card">
+    <table id="competitorTable">
+      <thead>
+        <tr>
+          <th>竞品</th>
+          <th>国家/地区</th>
+          <th>产品</th>
+          <th>主营业务</th>
+          <th>核心技术</th>
+          <th>主要客户</th>
+          <th>区域覆盖情况</th>
+          <th>价格水平</th>
+          <th>核心优势</th>
+          <th>主要劣势</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="favored">
+          <td class="competitor-name">菲沃泰 Favored Tech<br><span style="font-size:10px;color:#185FA5;font-weight:400;">（本公司）</span></td>
+          <td>中国</td>
+          <td>FavoredNano 系列（FN-100/FN-200）</td>
+          <td>纳米涂层防护</td>
+          <td>等离子气相沉积</td>
+          <td>比亚迪、华为汽车、宁德</td>
+          <td>中国本土为主（华东 / 华南 / 华北）</td>
+          <td><span class="tag-blue">中</span></td>
+          <td>本土化服务、性价比、定制化能力强</td>
+          <td>国际品牌认知度待提升</td>
+        </tr>
+        <tr data-comp="henkel">
+          <td class="competitor-name">汉高 Henkel</td>
+          <td>德国</td>
+          <td>Loctite 灌封胶系列（EA 9340 / 9492）</td>
+          <td>灌封胶 / 胶粘剂</td>
+          <td>硅酮 / 环氧树脂</td>
+          <td>博世、大陆、采埃孚</td>
+          <td>全球覆盖（欧洲 / 美洲 / 亚太）</td>
+          <td><span class="tag-coral">高</span></td>
+          <td>品牌强、产品线全、客户基础广</td>
+          <td>价格高、纳米涂层非核心、定制化弱</td>
+        </tr>
+        <tr data-comp="dow">
+          <td class="competitor-name">道康宁 Dow Corning</td>
+          <td>美国</td>
+          <td>Molykote / Sylgard 密封胶系列</td>
+          <td>硅酮密封 / 灌封</td>
+          <td>有机硅</td>
+          <td>德尔福、电装、博世</td>
+          <td>全球覆盖（美洲 / 欧洲 / 亚太）</td>
+          <td><span class="tag-coral">高</span></td>
+          <td>技术领先、质量稳定、品牌力强</td>
+          <td>响应慢、价格高、定制支持弱</td>
+        </tr>
+        <tr data-comp="elantas">
+          <td class="competitor-name">艾伦塔斯 ELANTAS</td>
+          <td>德国</td>
+          <td>Beckopox / Elan-Protect 绝缘漆</td>
+          <td>绝缘漆 / 灌封树脂</td>
+          <td>聚酯 / 聚氨酯树脂</td>
+          <td>联合电子、法雷奥</td>
+          <td>欧洲为主，亚太拓展中</td>
+          <td><span class="tag-amber">中高</span></td>
+          <td>绝缘领域专精、欧洲认证全</td>
+          <td>防水涂层能力弱、汽车电子渗透浅</td>
+        </tr>
+        <tr data-comp="p2i">
+          <td class="competitor-name">P2i</td>
+          <td>英国</td>
+          <td>Dunkion / Aridion 纳米涂层系列</td>
+          <td>纳米涂层防护</td>
+          <td>等离子气相沉积</td>
+          <td>华为、苹果、摩托罗拉</td>
+          <td>欧洲 / 美国（汽车领域渗透低）</td>
+          <td><span class="tag-amber">中高</span></td>
+          <td>纳米涂层技术领先、国际品牌认知度高</td>
+          <td>汽车领域渗透率低、价格偏高</td>
+        </tr>
+        <tr data-comp="hzo">
+          <td class="competitor-name">HZO</td>
+          <td>美国</td>
+          <td>HZO Pro / HZO Edge 涂层方案</td>
+          <td>纳米涂层防护</td>
+          <td>真空化学气相沉积</td>
+          <td>摩托罗拉、Fitbit</td>
+          <td>美国为主，亚洲拓展中</td>
+          <td><span class="tag-blue">中</span></td>
+          <td>防水效果好、消费电子经验丰富</td>
+          <td>中国渠道弱、汽车案例少</td>
+        </tr>
+        <tr data-comp="liquipel">
+          <td class="competitor-name">Liquipel</td>
+          <td>美国</td>
+          <td>Liquipel HD / 3.0 涂层方案</td>
+          <td>纳米涂层防护</td>
+          <td>液相浸涂涂层</td>
+          <td>消费电子品牌</td>
+          <td>美国 / 东南亚</td>
+          <td><span class="tag-green">中低</span></td>
+          <td>价格有竞争力、工艺简单</td>
+          <td>汽车领域案例极少、防护等级一般</td>
+        </tr>
+        <tr data-comp="electrolube">
+          <td class="competitor-name">Electrolube</td>
+          <td>英国</td>
+          <td>UR 灌封胶 / DCA 电泳漆系列</td>
+          <td>灌封胶 / 电泳漆</td>
+          <td>环氧 / 聚氨酯</td>
+          <td>欧洲汽车电子代工厂</td>
+          <td>欧洲 / 亚太</td>
+          <td><span class="tag-blue">中</span></td>
+          <td>灌封经验丰富、性价比合理</td>
+          <td>防水涂层非强项、中国市场投入低</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Sales Opportunity -->
+  <div class="section-title">
+    销售机会 <span class="desc">可争取客户清单 · 可抢占市场 · 销售线索</span>
+  </div>
+  <div class="three-col">
+    <div class="table-card">
+      <div class="chart-title" style="margin-bottom:12px;">可争取客户清单 <span class="tag">攻坚目标</span></div>
+      <div class="cust-list">
+        <div class="cust-item">
+          <div class="cust-priority high">高</div>
+          <div class="cust-content">
+            <div class="cust-name">比亚迪 · 三电控制器防护</div>
+            <div class="cust-detail">P2i价格偏高，菲沃泰性价比优势 · 预计Q3立项</div>
+          </div>
+          <div class="cust-value">¥650万/年</div>
+        </div>
+        <div class="cust-item">
+          <div class="cust-priority high">高</div>
+          <div class="cust-content">
+            <div class="cust-name">蔚来 · 车载电子防水</div>
+            <div class="cust-detail">汉高响应慢，菲沃泰本土化服务优势 · 已对接采购</div>
+          </div>
+          <div class="cust-value">¥420万/年</div>
+        </div>
+        <div class="cust-item">
+          <div class="cust-priority high">高</div>
+          <div class="cust-content">
+            <div class="cust-name">理想 · 智驾域控制器</div>
+            <div class="cust-detail">道康宁价格高，菲沃泰技术达标 · 样品测试中</div>
+          </div>
+          <div class="cust-value">¥380万/年</div>
+        </div>
+        <div class="cust-item">
+          <div class="cust-priority mid">中</div>
+          <div class="cust-content">
+            <div class="cust-name">小鹏 · 智能座舱防护</div>
+            <div class="cust-detail">HZO中国渠道弱，菲沃泰可快速响应 · 初步接触</div>
+          </div>
+          <div class="cust-value">¥280万/年</div>
+        </div>
+        <div class="cust-item">
+          <div class="cust-priority mid">中</div>
+          <div class="cust-content">
+            <div class="cust-name">长城 · 整车电子防护平台</div>
+            <div class="cust-detail">艾伦塔斯防水能力弱，菲沃泰可补足 · 招标阶段</div>
+          </div>
+          <div class="cust-value">¥350万/年</div>
+        </div>
+        <div class="cust-item">
+          <div class="cust-priority low">低</div>
+          <div class="cust-content">
+            <div class="cust-name">吉利 · 新平台电子防护</div>
+            <div class="cust-detail">Liquipel汽车案例少，菲沃泰成熟方案 · 方案交流</div>
+          </div>
+          <div class="cust-value">¥320万/年</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="chart-title" style="margin-bottom:12px;">可抢占市场 <span class="tag">战略布局</span></div>
+      <div class="market-list">
+        <div class="market-item">
+          <div class="market-name">新能源汽车三电防护市场</div>
+          <div class="market-detail">三电系统（电池/电机/电控）对防水绝缘要求高，汉高价格高、道康宁响应慢，菲沃泰性价比+本土化优势明显</div>
+          <div class="market-meta">
+            <span class="market-meta-item">市场容量：¥8亿/年</span>
+            <span class="market-meta-item">年增速：25%</span>
+            <span class="market-meta-item">国产化率：35%</span>
+          </div>
+        </div>
+        <div class="market-item">
+          <div class="market-name">智能驾驶域控制器防护</div>
+          <div class="market-detail">L2+智驾渗透率快速提升，域控板防护需求爆发，P2i汽车渗透低、HZO中国渠道弱</div>
+          <div class="market-meta">
+            <span class="market-meta-item">市场容量：¥4.5亿/年</span>
+            <span class="market-meta-item">年增速：40%</span>
+            <span class="market-meta-item">国产化率：28%</span>
+          </div>
+        </div>
+        <div class="market-item">
+          <div class="market-name">智能座舱电子防水</div>
+          <div class="market-detail">大屏/座舱域控/车载娱乐系统防水需求增长，艾伦塔斯防水非强项，菲沃泰可切入</div>
+          <div class="market-meta">
+            <span class="market-meta-item">市场容量：¥3亿/年</span>
+            <span class="market-meta-item">年增速：18%</span>
+            <span class="market-meta-item">国产化率：50%</span>
+          </div>
+        </div>
+        <div class="market-item">
+          <div class="market-name">车载传感器防护</div>
+          <div class="market-detail">激光雷达/毫米波雷达/摄像头防护需求上升，国际厂商响应慢，菲沃泰定制化优势</div>
+          <div class="market-meta">
+            <span class="market-meta-item">市场容量：¥2.2亿/年</span>
+            <span class="market-meta-item">年增速：35%</span>
+            <span class="market-meta-item">国产化率：42%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="chart-title" style="margin-bottom:12px;">销售线索 <span class="tag">待跟进</span></div>
+      <div class="lead-list">
+        <div class="lead-item">
+          <div class="lead-header">
+            <span class="lead-source">比亚迪供应链展会线索</span>
+            <span class="lead-stage discovery">初步接触</span>
+          </div>
+          <div class="lead-detail">展会获取的比亚迪供应链联系人，对方表示对三电防护有需求，需进一步对接技术</div>
+          <div class="lead-meta">
+            <span class="lead-meta-item">来源：2025上海车展</span>
+            <span class="lead-meta-item">负责人：张经理</span>
+          </div>
+        </div>
+        <div class="lead-item">
+          <div class="lead-header">
+            <span class="lead-source">蔚来供应商推荐</span>
+            <span class="lead-stage qualified">需求确认</span>
+          </div>
+          <div class="lead-detail">蔚来现有供应商推荐，已确认有车载电子防水项目需求，进入技术交流阶段</div>
+          <div class="lead-meta">
+            <span class="lead-meta-item">来源：客户推荐</span>
+            <span class="lead-meta-item">负责人：李经理</span>
+          </div>
+        </div>
+        <div class="lead-item">
+          <div class="lead-header">
+            <span class="lead-source">理想智驾域控制器项目</span>
+            <span class="lead-stage proposal">方案报价</span>
+          </div>
+          <div class="lead-detail">理想智驾域控制器防护项目招标，菲沃泰已提交方案，样品测试中</div>
+          <div class="lead-meta">
+            <span class="lead-meta-item">来源：主动开发</span>
+            <span class="lead-meta-item">负责人：王经理</span>
+          </div>
+        </div>
+        <div class="lead-item">
+          <div class="lead-header">
+            <span class="lead-source">长城整车电子防护平台</span>
+            <span class="lead-stage closing">合同洽谈</span>
+          </div>
+          <div class="lead-detail">长城整车电子防护平台招标进入最后一轮，菲沃泰技术评分领先，商务谈判中</div>
+          <div class="lead-meta">
+            <span class="lead-meta-item">来源：招标信息</span>
+            <span class="lead-meta-item">负责人：刘经理</span>
+          </div>
+        </div>
+        <div class="lead-item">
+          <div class="lead-header">
+            <span class="lead-source">小鹏智能座舱防护</span>
+            <span class="lead-stage discovery">初步接触</span>
+          </div>
+          <div class="lead-detail">小鹏智能座舱防护项目有需求，已建立初步联系，待安排技术交流会议</div>
+          <div class="lead-meta">
+            <span class="lead-meta-item">来源：客户介绍</span>
+            <span class="lead-meta-item">负责人：陈经理</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Opportunities & Timeline -->
+  <div class="section-title">
+    动态监测 <span class="desc">竞品动态预警机制</span>
+  </div>
+  <div class="table-card">
+    <div class="chart-title" style="margin-bottom:12px;">竞品动态监测时间轴 <span class="tag">近6个月</span></div>
+    <div class="timeline">
+      <div class="timeline-item warn">
+        <div class="timeline-date">2025-07-10</div>
+        <div class="timeline-content">P2i 发布新一代汽车级纳米涂层方案，IP68防护<span class="timeline-tag tag-coral">新品预警</span></div>
+      </div>
+      <div class="timeline-item warn">
+        <div class="timeline-date">2025-06-25</div>
+        <div class="timeline-content">汉高宣布灌封胶产品线涨价 5%<span class="timeline-tag tag-coral">价格变动</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-06-15</div>
+        <div class="timeline-content">HZO 与中国某 Tier1 厂商达成战略合作<span class="timeline-tag tag-amber">渠道动态</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-05-20</div>
+        <div class="timeline-content">道康宁推出新能源汽车专用密封胶系列<span class="timeline-tag tag-blue">新品发布</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-04-30</div>
+        <div class="timeline-content">艾伦塔斯通过 IATF 16949 汽车质量体系认证<span class="timeline-tag tag-amber">资质更新</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2025-03-18</div>
+        <div class="timeline-content">Liquipel 调整中国区销售团队，加大汽车业务投入<span class="timeline-tag tag-gray">组织变动</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price change history -->
+  <div class="section-title">
+    价格变动追踪 <span class="desc">近一年竞品价格调整记录</span>
+  </div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>竞品</th>
+          <th>2025 Q2 调整</th>
+          <th>2025 Q1 调整</th>
+          <th>2024 Q4 调整</th>
+          <th>累计变动</th>
+          <th>对菲沃泰影响</th>
+          <th>建议应对</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="competitor-name">汉高 Henkel</td>
+          <td><span class="tag-coral">+5%</span></td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-coral">+3%</span></td>
+          <td><span class="tag-coral">+8.15%</span></td>
+          <td>价格优势进一步扩大</td>
+          <td>加大汉高客户攻坚力度</td>
+        </tr>
+        <tr>
+          <td class="competitor-name">道康宁</td>
+          <td><span class="tag-coral">+3%</span></td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-coral">+3%</span></td>
+          <td>中端客户询价增多</td>
+          <td>主推性价比方案</td>
+        </tr>
+        <tr>
+          <td class="competitor-name">P2i</td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-green">-2%</span></td>
+          <td><span class="tag-coral">+2%</span></td>
+          <td><span class="tag-gray">0%</span></td>
+          <td>价格策略未变</td>
+          <td>聚焦技术差异化</td>
+        </tr>
+        <tr>
+          <td class="competitor-name">艾伦塔斯</td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-coral">+2%</span></td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-coral">+2%</span></td>
+          <td>影响较小</td>
+          <td>保持关注</td>
+        </tr>
+        <tr>
+          <td class="competitor-name">HZO</td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-gray">持平</span></td>
+          <td><span class="tag-gray">0%</span></td>
+          <td>无明显影响</td>
+          <td>持续监测</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    菲沃泰汽车业务组 · 竞品Dashboard v1.1 | 数据更新频率：基础信息季度 / 价格与动态月度 / 市场数据半年度 | 数据为示例，待接入真实数据源
+  </div>
+
+</div>
+
+<script>
+const marketChart = echarts.init(document.getElementById('chart-market'));
+const trendChart = echarts.init(document.getElementById('chart-trend'));
+const priceChart = echarts.init(document.getElementById('chart-price'));
+
+// Market share pie
+marketChart.setOption({
+  tooltip: { trigger: 'item', formatter: '{b}: {c}% ({d}%)' },
+  legend: {
+    orient: 'vertical',
+    right: 10,
+    top: 'center',
+    textStyle: { fontSize: 11, color: '#444441' }
+  },
+  color: ['#534AB7', '#185FA5', '#0F6E56', '#BA7517', '#D85A30', '#993556', '#5F5E5A', '#888780'],
+  series: [{
+    type: 'pie',
+    radius: ['45%', '70%'],
+    center: ['38%', '50%'],
+    avoidLabelOverlap: true,
+    itemStyle: { borderColor: '#fff', borderWidth: 2 },
+    label: {
+      show: true,
+      formatter: '{b}\n{c}%',
+      fontSize: 11,
+      color: '#444441'
+    },
+    emphasis: {
+      label: { show: true, fontSize: 13, fontWeight: 'bold' }
+    },
+    data: [
+      { value: 28, name: '汉高 Henkel' },
+      { value: 22, name: '道康宁' },
+      { value: 15, name: '艾伦塔斯' },
+      { value: 12, name: '菲沃泰' },
+      { value: 8, name: 'P2i' },
+      { value: 6, name: 'HZO' },
+      { value: 5, name: 'Electrolube' },
+      { value: 4, name: 'Liquipel' }
+    ]
+  }]
+});
+
+// Sales trend line
+trendChart.setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { top: 0, textStyle: { fontSize: 11, color: '#444441' } },
+  grid: { left: 50, right: 20, top: 35, bottom: 30 },
+  color: ['#185FA5', '#534AB7', '#D85A30', '#0F6E56', '#BA7517', '#993556'],
+  xAxis: {
+    type: 'category',
+    data: ['2024 Q1', '2024 Q2', '2024 Q3', '2024 Q4', '2025 Q1', '2025 Q2'],
+    axisLine: { lineStyle: { color: '#D3D1C7' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  yAxis: {
+    type: 'value',
+    name: '万元',
+    nameTextStyle: { color: '#888780', fontSize: 11 },
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  series: [
+    { name: '菲沃泰', type: 'line', smooth: true, data: [180, 220, 260, 310, 360, 420], lineStyle: { width: 2.5 }, symbolSize: 7 },
+    { name: 'P2i', type: 'line', smooth: true, data: [150, 165, 170, 180, 175, 185], symbolSize: 6 },
+    { name: '汉高', type: 'line', smooth: true, data: [480, 510, 540, 580, 610, 650], symbolSize: 6 },
+    { name: '道康宁', type: 'line', smooth: true, data: [380, 400, 420, 440, 460, 475], symbolSize: 6 },
+    { name: 'HZO', type: 'line', smooth: true, data: [90, 100, 105, 110, 108, 115], symbolSize: 6 },
+    { name: '艾伦塔斯', type: 'line', smooth: true, data: [240, 250, 255, 260, 265, 270], symbolSize: 6 }
+  ]
+});
+
+// Radar chart - removed per user request
+
+// Price index bar
+priceChart.setOption({
+  tooltip: { trigger: 'axis', formatter: '{b}: 指数 {c}' },
+  grid: { left: 90, right: 30, top: 20, bottom: 30 },
+  xAxis: {
+    type: 'value',
+    axisLine: { show: false },
+    splitLine: { lineStyle: { color: '#F1EFE8' } },
+    axisLabel: { color: '#888780', fontSize: 11 }
+  },
+  yAxis: {
+    type: 'category',
+    data: ['Liquipel', '艾伦塔斯', 'Electrolube', 'HZO', '菲沃泰', 'P2i', '道康宁', '汉高'],
+    axisLine: { show: false },
+    axisTick: { show: false },
+    axisLabel: { color: '#444441', fontSize: 11 }
+  },
+  series: [{
+    type: 'bar',
+    data: [
+      { value: 85, itemStyle: { color: '#0F6E56' } },
+      { value: 80, itemStyle: { color: '#0F6E56' } },
+      { value: 90, itemStyle: { color: '#0F6E56' } },
+      { value: 95, itemStyle: { color: '#0F6E56' } },
+      { value: 100, itemStyle: { color: '#185FA5' } },
+      { value: 110, itemStyle: { color: '#BA7517' } },
+      { value: 130, itemStyle: { color: '#D85A30' } },
+      { value: 145, itemStyle: { color: '#A32D2D' } }
+    ],
+    barWidth: 18,
+    label: {
+      show: true,
+      position: 'right',
+      color: '#444441',
+      fontSize: 11
+    },
+    markLine: {
+      symbol: 'none',
+      data: [{ xAxis: 100, label: { formatter: '菲沃泰基准', color: '#185FA5', fontSize: 10 }, lineStyle: { color: '#185FA5', type: 'dashed' } }]
+    }
+  }]
+});
+
+// Responsive
+window.addEventListener('resize', () => {
+  marketChart.resize();
+  trendChart.resize();
+  priceChart.resize();
+});
+
+// Filter interaction (simple version - highlight table rows)
+document.getElementById('competitorFilter').addEventListener('change', function(e) {
+  const val = e.target.value;
+  const rows = document.querySelectorAll('#competitorTable tbody tr');
+  rows.forEach(row => {
+    if (val === 'all') {
+      row.style.opacity = '1';
+    } else {
+      const comp = row.getAttribute('data-comp');
+      if (comp === val || row.classList.contains('favored')) {
+        row.style.opacity = '1';
+      } else {
+        row.style.opacity = '0.3';
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
